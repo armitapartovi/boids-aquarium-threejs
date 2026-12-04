@@ -1,0 +1,288 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #04111d;
+  font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #e6f5ff;
+}
+
+canvas {
+  display: block;
+}
+
+/* افکت عمق زیرآب هنگام ورود به نمای ماهی یا شکارچی */
+#underwater-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    circle at center,
+    rgba(10, 95, 135, 0.04) 45%,
+    rgba(2, 32, 58, 0.56) 100%
+  );
+  box-shadow: inset 0 0 90px rgba(0, 180, 230, 0.22);
+}
+
+#underwater-vignette.active {
+  opacity: 1;
+}
+
+/* نوار آمار عملکرد بالا چپ */
+#stats-hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 20;
+}
+
+.stat-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(5, 22, 38, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(110, 215, 250, 0.25);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #9ddcf5;
+}
+
+.stat-pill b {
+  color: #4ef0ff;
+  font-weight: 700;
+}
+
+/* راهنمای میانبرها پایین چپ */
+#hud-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(5, 22, 38, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #cce9f7;
+  font-size: 12px;
+  border: 1px solid rgba(110, 215, 250, 0.22);
+  pointer-events: none;
+  user-select: none;
+  z-index: 20;
+}
+
+/* دکمه باز و بسته کردن پنل */
+.panel-toggle-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 35;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(110, 215, 250, 0.35);
+  background: rgba(7, 27, 46, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #e6f7ff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.panel-toggle-btn:hover {
+  background: rgba(18, 62, 98, 0.88);
+  border-color: #4ef0ff;
+}
+
+/* پنل اصلی Glassmorphism */
+.aq-panel {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  bottom: 16px;
+  width: 320px;
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(6, 20, 36, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(110, 215, 250, 0.25);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  z-index: 30;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(80, 210, 250, 0.35) transparent;
+}
+
+.aq-panel.collapsed {
+  transform: translateX(350px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.aq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(110, 215, 250, 0.18);
+}
+
+.aq-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #7eeeff;
+}
+
+.aq-subtitle {
+  font-size: 11px;
+  color: #8cb7cc;
+}
+
+.aq-section {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(12, 36, 58, 0.48);
+  border: 1px solid rgba(110, 215, 250, 0.14);
+}
+
+.aq-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #63ddff;
+  margin-bottom: 10px;
+  letter-spacing: 0.2px;
+}
+
+/* اسلایدرها */
+.aq-slider-row {
+  margin-bottom: 10px;
+}
+
+.aq-slider-row:last-child {
+  margin-bottom: 0;
+}
+
+.aq-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: #d6eef9;
+}
+
+.aq-slider-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(78, 240, 255, 0.14);
+  color: #69f0ff;
+}
+
+.aq-range {
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: rgba(140, 200, 230, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+
+.aq-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3be2ff;
+  border: 2px solid #041524;
+  box-shadow: 0 0 8px rgba(59, 226, 255, 0.7);
+  transition: transform 0.15s ease;
+}
+
+.aq-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+/* شبکه‌های دکمه‌ای (Segmented Pills & Actions) */
+.aq-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.aq-btn-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.aq-btn {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(110, 215, 250, 0.22);
+  background: rgba(10, 32, 54, 0.65);
+  color: #d4eefb;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.aq-btn:hover {
+  background: rgba(24, 72, 112, 0.75);
+  border-color: rgba(110, 225, 255, 0.55);
+}
+
+.aq-btn.active {
+  background: linear-gradient(135deg, rgba(22, 165, 215, 0.85), rgba(14, 112, 175, 0.9));
+  border-color: #79f2ff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(46, 216, 255, 0.35);
+}
+
+.aq-btn.danger.active {
+  background: linear-gradient(135deg, rgba(215, 62, 62, 0.85), rgba(155, 28, 42, 0.9));
+  border-color: #ff8c8c;
+  box-shadow: 0 0 12px rgba(255, 85, 85, 0.38);
+}
+
+.aq-btn.accent {
+  background: linear-gradient(135deg, rgba(245, 164, 52, 0.28), rgba(210, 115, 22, 0.35));
+  border-color: rgba(255, 185, 78, 0.5);
+  color: #ffe2b3;
+}
+
+.aq-btn.accent:hover {
+  background: linear-gradient(135deg, rgba(245, 164, 52, 0.48), rgba(210, 115, 22, 0.55));
+}
+
+.aq-footer-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
